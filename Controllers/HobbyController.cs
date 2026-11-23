@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,7 @@ namespace Web_API_for_Contacts_2._0.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class HobbyController(IGenericRepository<Hobby> repo, IUnitOfWork uow, ContactsDbContext context, IMapper mapper) : ControllerBase
     {
 
@@ -39,6 +41,7 @@ namespace Web_API_for_Contacts_2._0.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> CreateHobby([FromBody] CreateUpdateHobbyDto input, CancellationToken ct)
         {
             var exists = await _repo.ExistsAsync(c => c.Name.ToLower() == input.Name.ToLower(), ct);
@@ -57,6 +60,7 @@ namespace Web_API_for_Contacts_2._0.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> UpdateHobby(int id, [FromBody] CreateUpdateHobbyDto input, CancellationToken ct)
         {
             var hobby = await _repo.GetByIdAsync(id, asNoTracking: false, ct);
@@ -78,6 +82,7 @@ namespace Web_API_for_Contacts_2._0.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteHobby(int id, CancellationToken ct)
         {
             var hobby = await _repo.GetByIdAsync(id, asNoTracking: false, ct);

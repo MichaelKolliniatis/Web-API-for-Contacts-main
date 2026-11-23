@@ -13,6 +13,8 @@ namespace Web_API_for_Contacts_2._0.Models
         public int? ProfessionId { get; set; }
         public Country? Country { get; set; }
         public Profession? Profession { get; set; }
+        public int? UserId { get; set; }
+        public AppUser? User { get; set; }
         public virtual ICollection<PersonHobby> PersonHobbies { get; set; } = new List<PersonHobby>();
 
     }

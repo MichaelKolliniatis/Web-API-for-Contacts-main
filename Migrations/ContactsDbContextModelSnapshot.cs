@@ -21,6 +21,36 @@ namespace Web_API_for_Contacts_2._0.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.AppUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Country", b =>
                 {
                     b.Property<int>("Id")
@@ -31,11 +61,30 @@ namespace Web_API_for_Contacts_2._0.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Country");
+                    b.ToTable("Countries");
+                });
+
+            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Hobby", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Hobbies");
                 });
 
             modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Person", b =>
@@ -66,13 +115,33 @@ namespace Web_API_for_Contacts_2._0.Migrations
                     b.Property<int?>("ProfessionId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CountryId");
 
                     b.HasIndex("ProfessionId");
 
-                    b.ToTable("People");
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Persons");
+                });
+
+            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.PersonHobby", b =>
+                {
+                    b.Property<int>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HobbyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PersonId", "HobbyId");
+
+                    b.HasIndex("HobbyId");
+
+                    b.ToTable("PersonHobbies");
                 });
 
             modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Profession", b =>
@@ -85,36 +154,68 @@ namespace Web_API_for_Contacts_2._0.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Profession");
+                    b.ToTable("Professions");
                 });
 
             modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Person", b =>
                 {
                     b.HasOne("Web_API_for_Contacts_2._0.Models.Country", "Country")
-                        .WithMany("People")
+                        .WithMany()
                         .HasForeignKey("CountryId");
 
                     b.HasOne("Web_API_for_Contacts_2._0.Models.Profession", "Profession")
-                        .WithMany("People")
+                        .WithMany()
                         .HasForeignKey("ProfessionId");
+
+                    b.HasOne("Web_API_for_Contacts_2._0.Models.AppUser", "User")
+                        .WithMany("Persons")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Country");
 
                     b.Navigation("Profession");
+
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Country", b =>
+            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.PersonHobby", b =>
                 {
-                    b.Navigation("People");
+                    b.HasOne("Web_API_for_Contacts_2._0.Models.Hobby", "Hobby")
+                        .WithMany("PersonHobbies")
+                        .HasForeignKey("HobbyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Web_API_for_Contacts_2._0.Models.Person", "Person")
+                        .WithMany("PersonHobbies")
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hobby");
+
+                    b.Navigation("Person");
                 });
 
-            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Profession", b =>
+            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.AppUser", b =>
                 {
-                    b.Navigation("People");
+                    b.Navigation("Persons");
+                });
+
+            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Hobby", b =>
+                {
+                    b.Navigation("PersonHobbies");
+                });
+
+            modelBuilder.Entity("Web_API_for_Contacts_2._0.Models.Person", b =>
+                {
+                    b.Navigation("PersonHobbies");
                 });
 #pragma warning restore 612, 618
         }
